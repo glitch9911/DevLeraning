@@ -5,9 +5,10 @@
 Plataforma educacional independente e aberta para aprender tecnologia, programação, produtividade digital e fundamentos de informática.
 
 ## Catálogo
-- 110 itens organizados no catálogo do site.
-- 8 módulos novos de Informática Básica disponíveis para leitura online: computador, Windows, arquivos e pastas, internet segura, digitação, Paint, apresentações e e-mail.
-- O catálogo geral mantém cursos de programação, frameworks, web, jogos, hardware, dados e infraestrutura.
+- 116 itens organizados no catálogo do site.
+- 8 módulos de Informática Básica disponíveis para leitura online: computador, Windows, arquivos e pastas, internet segura, digitação, Paint, apresentações e e-mail.
+- 6 cursos introdutórios de Cyber Segurança disponíveis online: fundamentos, proteção de contas, phishing, redes e Wi-Fi, segurança de dispositivos, ética e resposta a incidentes.
+- O catálogo geral também reúne cursos de programação, frameworks, web, jogos, hardware, dados e infraestrutura.
 - Os arquivos ODT do catálogo geral e os materiais editáveis para educadores ainda precisam ser sincronizados com a versão pública do site.
 
 ## Metodologia
