@@ -23,10 +23,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Verify course materials are present
+      - name: Verify site files
         run: |
-          test -d materiais
-          test -f materiais/Biblioteca_DevLearning_102_Materiais.zip
+          test -f index.html
+          test -f cursos-iniciais/index.html
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Prepare static site
@@ -34,7 +34,7 @@ jobs:
           mkdir -p dist
           cp index.html dist/
           touch dist/.nojekyll
-          for folder in materiais metodologia educadores; do
+          for folder in materiais metodologia educadores cursos-iniciais; do
             if [ -d "$folder" ]; then cp -R "$folder" dist/; fi
           done
       - name: Upload Pages artifact
