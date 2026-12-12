@@ -34,7 +34,7 @@ jobs:
           mkdir -p dist
           cp index.html dist/
           touch dist/.nojekyll
-          for folder in materiais metodologia educadores cursos-iniciais; do
+          for folder in materiais metodologia educadores cursos-iniciais cursos; do
             if [ -d "$folder" ]; then cp -R "$folder" dist/; fi
           done
       - name: Upload Pages artifact
