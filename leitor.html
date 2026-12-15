@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b34">
+<title>Leitor de materiais — DevLearning</title>
+<style>
+:root{--navy:#101b34;--blue:#3867e8;--ink:#19233a;--muted:#64718a;--line:#e4e9f2;--paper:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:white;padding:22px max(18px,calc((100% - 1120px)/2))}
+header a{color:#bcd0ff;text-decoration:none}header h1{margin:8px 0 0;font-size:clamp(1.5rem,4vw,2.2rem)}
+main{width:min(1120px,calc(100% - 28px));margin:24px auto;display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px}
+aside,.reader{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
+.controls{display:grid;gap:10px;margin-bottom:14px}input,select{width:100%;padding:12px;border:1px solid #dce3ee;border-radius:10px;font:inherit;background:white}
+#fileList{display:grid;gap:6px;max-height:65vh;overflow:auto}
+.file{padding:10px;border:0;border-radius:9px;background:#f4f6fb;text-align:left;color:var(--ink);cursor:pointer;font:inherit;font-size:.88rem;text-align:left;overflow-wrap:anywhere}
+.file:hover,.file.active{background:#eaf0ff;color:#244dbd}
+#status{color:var(--muted);font-size:.85rem;margin:8px 0}
+.reader{padding:clamp(18px,4vw,38px);min-height:65vh}
+.reader h1,.reader h2,.reader h3{line-height:1.25;color:var(--navy);margin-top:1.5em}
+.reader h1{margin-top:0}.reader p,.reader li{overflow-wrap:anywhere}.reader a{color:#2858ce}
+.reader pre{overflow:auto;padding:15px;border-radius:10px;background:#111c31;color:#e8efff}
+.reader code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.reader :not(pre)>code{background:#eef2fa;padding:2px 5px;border-radius:5px}
+.reader table{display:block;overflow:auto;border-collapse:collapse}.reader th,.reader td{border:1px solid var(--line);padding:8px 11px}
+.reader blockquote{margin-left:0;padding:4px 16px;border-left:4px solid #9bb0f5;color:var(--muted)}
+.reader img{max-width:100%;height:auto}.empty{color:var(--muted);text-align:center;padding:50px 10px}
+@media(max-width:760px){main{grid-template-columns:1fr}#fileList{max-height:260px}.reader{min-height:50vh}}
+</style>
+</head>
+<body>
+<header><a href="./index.html">← Voltar para DevLearning</a><h1>Leitor de materiais</h1><div>Leia os materiais em Markdown diretamente no navegador.</div></header>
+<main>
+<aside>
+<div class="controls">
+<input id="search" type="search" placeholder="Buscar material..." aria-label="Buscar material">
+<select id="folder" aria-label="Filtrar pasta"><option value="">Todas as pastas</option><option value="materiais/">Cursos e materiais</option><option value="educadores/">Educadores</option><option value="metodologia/">Metodologia</option></select>
+</div>
+<div id="status" aria-live="polite">Carregando lista de materiais...</div>
+<div id="fileList"></div>
+</aside>
+<article class="reader" id="content"><div class="empty">Escolha um material na lista para começar a leitura.</div></article>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+<script>
+(() => {
+ const OWNER="glitch9911", REPO="DevLeraning", BRANCH="main";
+ const list=document.querySelector("#fileList"), status=document.querySelector("#status");
+ const search=document.querySelector("#search"), folder=document.querySelector("#folder"), content=document.querySelector("#content");
+ let files=[];
+ const titleOf=p=>p.split("/").pop().replace(/\.md$/i,"").replace(/^\d+[_ -]?/,"").replace(/[_-]/g," ");
+ function renderList(){
+   const q=search.value.trim().toLocaleLowerCase("pt-BR"), f=folder.value;
+   const found=files.filter(x=>(!f||x.path.startsWith(f))&&(!q||titleOf(x.path).toLocaleLowerCase("pt-BR").includes(q)||x.path.toLocaleLowerCase("pt-BR").includes(q)));
+   list.replaceChildren();
+   found.forEach(file=>{
+     const b=document.createElement("button"); b.className="file"; b.type="button"; b.textContent=titleOf(file.path);
+     b.addEventListener("click",()=>openFile(file,b)); list.append(b);
+   });
+   status.textContent=found.length+" material(is) encontrado(s)";
+   if(!found.length) list.innerHTML='<p class="empty">Nenhum Markdown encontrado. Os arquivos precisam estar publicados no repositório.</p>';
+ }
+ async function openFile(file,button){
+   list.querySelectorAll(".file").forEach(x=>x.classList.remove("active")); button.classList.add("active");
+   content.innerHTML='<p class="empty">Abrindo material...</p>';
+   try{
+     const url="https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/"+BRANCH+"/"+file.path.split("/").map(encodeURIComponent).join("/");
+     const response=await fetch(url); if(!response.ok) throw new Error("HTTP "+response.status);
+     const md=await response.text();
+     const html=marked.parse(md,{gfm:true,breaks:false});
+     content.innerHTML=DOMPurify.sanitize(html);
+     content.scrollIntoView({behavior:"smooth",block:"start"});
+   }catch(e){content.innerHTML='<p class="empty">Não foi possível carregar este material. Verifique se o arquivo já foi publicado.</p>';}
+ }
+ async function init(){
+   try{
+     const url="https://api.github.com/repos/"+OWNER+"/"+REPO+"/git/trees/"+BRANCH+"?recursive=1";
+     const response=await fetch(url); if(!response.ok) throw new Error("GitHub API "+response.status);
+     const data=await response.json();
+     files=(data.tree||[]).filter(x=>x.type==="blob"&&/^(materiais|educadores|metodologia)\/.+\.md$/i.test(x.path)).sort((a,b)=>a.path.localeCompare(b.path,"pt-BR"));
+     renderList();
+   }catch(e){status.textContent="Não foi possível carregar a lista. Tente novamente mais tarde.";}
+ }
+ search.addEventListener("input",renderList); folder.addEventListener("change",renderList); init();
+})();
+</script>
+</body>
+</html>
